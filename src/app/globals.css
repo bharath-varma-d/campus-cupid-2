@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-obsidian: #090512;
+  --color-plum-950: #120822;
+  --color-plum-900: #1a0d30;
+  --color-plum-800: #281447;
+  --color-lavender-200: #ddd6fe;
+  --color-lavender-300: #c4b5fd;
+  --color-violet-500: #8b5cf6;
+  --color-rose-400: #f472b6;
+  --color-rose-500: #ec4899;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-primary: #090512;
+  --bg-elevated: rgba(24, 13, 44, 0.72);
+  --border-subtle: rgba(196, 181, 253, 0.14);
+  --border-strong: rgba(244, 114, 182, 0.34);
+  --glow-pink: rgba(236, 72, 153, 0.25);
+  --glow-violet: rgba(139, 92, 246, 0.28);
+}
+
+html,
+body {
+  background-color: var(--bg-primary);
+  color: #f5f3ff;
+  min-height: 100%;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse 80% 55% at 18% -10%, rgba(139, 92, 246, 0.26), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 88% 12%, rgba(236, 72, 153, 0.22), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 50% 100%, rgba(168, 85, 247, 0.16), transparent 65%);
+  background-attachment: fixed;
+}
+
+.font-display {
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+}
+
+.glass-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(28, 16, 52, 0.76) 0%,
+    rgba(16, 9, 31, 0.84) 100%
+  );
+  border: 1px solid rgba(196, 181, 253, 0.14);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 20px 55px rgba(4, 2, 10, 0.45);
+}
+
+.glass-panel-hover {
+  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+.glass-panel-hover:hover {
+  border-color: rgba(244, 114, 182, 0.34);
+  box-shadow: 0 24px 60px rgba(236, 72, 153, 0.14), 0 12px 35px rgba(4, 2, 10, 0.55);
+}
+
+.cupid-gradient-text {
+  background: linear-gradient(110deg, #f472b6 0%, #c084fc 50%, #e9d5ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.friendship-gradient-text {
+  background: linear-gradient(110deg, #c4b5fd 0%, #38bdf8 55%, #a78bfa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.btn-cupid {
+  background: linear-gradient(135deg, #ec4899 0%, #9333ea 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 30px rgba(236, 72, 153, 0.32);
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+.btn-cupid:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow: 0 14px 36px rgba(236, 72, 153, 0.45);
+}
+.btn-cupid:active {
+  transform: translateY(0px) scale(0.98);
+}
+
+.btn-friendship {
+  background: linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 30px rgba(6, 182, 212, 0.28);
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+.btn-friendship:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow: 0 14px 36px rgba(6, 182, 212, 0.42);
+}
+
+@layer components {
+  .input-cupid {
+    width: 100%;
+    border-radius: 0.9rem;
+    border: 1px solid rgba(196, 181, 253, 0.18);
+    background: rgba(11, 6, 22, 0.72);
+    color: #f5f3ff;
+    padding: 0.72rem 1rem;
+    font-size: 0.94rem;
+    outline: none;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+  }
+  .input-cupid::placeholder {
+    color: rgba(196, 181, 253, 0.44);
+  }
+  .input-cupid:focus {
+    border-color: rgba(244, 114, 182, 0.65);
+    box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.16);
+  }
+}
+
+/* Elegant thin scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(12, 6, 24, 0.4);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(168, 85, 247, 0.36);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(236, 72, 153, 0.55);
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-12px) rotate(1.5deg); }
+}
+.animate-float-slow {
+  animation: floatSlow 6.5s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.06); }
+}
+.animate-pulse-glow {
+  animation: pulseGlow 5s ease-in-out infinite;
+}

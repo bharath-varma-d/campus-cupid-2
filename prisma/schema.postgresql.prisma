@@ -1,0 +1,345 @@
+// Campus Cupid 2.0 — Production PostgreSQL Schema
+// To deploy with PostgreSQL:
+//   npx prisma migrate deploy --schema=prisma/schema.postgresql.prisma
+//   npx prisma generate --schema=prisma/schema.postgresql.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  passwordHash    String
+  role            String    @default("USER")
+  status          String    @default("ACTIVE")
+  suspendedReason String?
+  suspendedUntil  DateTime?
+  emailVerified   Boolean   @default(false)
+  emailVerifiedAt DateTime?
+  campusVerified  Boolean   @default(false)
+  dateOfBirth     DateTime
+  isOnline        Boolean   @default(false)
+  lastActiveAt    DateTime  @default(now())
+  isDemo          Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  profile             Profile?
+  preferences         Preference?
+  photos              Photo[]
+  userInterests       UserInterest[]
+  sessions            Session[]
+  sentLikes           Like[]               @relation("LikesSent")
+  receivedLikes       Like[]               @relation("LikesReceived")
+  matchesAsA          Match[]              @relation("MatchUserA")
+  matchesAsB          Match[]              @relation("MatchUserB")
+  conversationsAsA    Conversation[]       @relation("ConvUserA")
+  conversationsAsB    Conversation[]       @relation("ConvUserB")
+  sentMessages        Message[]            @relation("MessagesSent")
+  notifications       Notification[]       @relation("UserNotifications")
+  actedNotifications  Notification[]       @relation("ActorNotifications")
+  reportsFiled        Report[]             @relation("ReportsFiled")
+  reportsReceived     Report[]             @relation("ReportsReceived")
+  reportsResolved     Report[]             @relation("ReportsResolved")
+  blocksInitiated     Block[]              @relation("BlocksInitiated")
+  blocksReceived      Block[]              @relation("BlocksReceived")
+  verificationRecords VerificationRecord[]
+  auditLogs           AuditLog[]
+
+  @@index([status, isOnline])
+  @@index([lastActiveAt])
+  @@index([role])
+}
+
+model Session {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  userAgent String?
+  ipAddress String?
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model Profile {
+  id                    String   @id @default(cuid())
+  userId                String   @unique
+  fullName              String
+  age                   Int
+  avatarUrl             String?
+  gender                String   @default("PREFER_NOT_TO_SAY")
+  pronouns              String?
+  university            String
+  course                String
+  department            String
+  yearOfStudy           String
+  location              String
+  city                  String   @default("")
+  latitude              Float?
+  longitude             Float?
+  bio                   String   @default("") @db.Text
+  hobbies               String   @default("[]") @db.Text
+  favouriteMusic        String   @default("[]") @db.Text
+  favouriteMovies       String   @default("[]") @db.Text
+  favouriteSports       String   @default("[]") @db.Text
+  personalityTraits     String   @default("[]") @db.Text
+  lifestyle             String   @default("{}") @db.Text
+  relationshipIntention String   @default("OPEN_TO_BOTH")
+  friendshipPreference  String   @default("STUDY_AND_SOCIAL")
+  datingEnabled         Boolean  @default(true)
+  friendshipEnabled     Boolean  @default(true)
+  activeMode            String   @default("DATING")
+  isOnboarded           Boolean  @default(false)
+  discoverable          Boolean  @default(true)
+  visibilitySettings    String   @default("{\"showAge\":true,\"showUniversity\":true,\"showDepartment\":true,\"showLocation\":true,\"showMusic\":true,\"showMovies\":true,\"showSports\":true,\"showOnlineStatus\":true,\"showLastActive\":true,\"showCompatibility\":true}") @db.Text
+  promptQuestion        String?
+  promptAnswer          String?  @db.Text
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([university, department])
+  @@index([discoverable, datingEnabled, friendshipEnabled])
+  @@index([age, gender])
+  @@index([city])
+}
+
+model Photo {
+  id               String   @id @default(cuid())
+  userId           String
+  url              String
+  storageKey       String?
+  caption          String?
+  sortOrder        Int      @default(0)
+  isPrimary        Boolean  @default(false)
+  moderationStatus String   @default("APPROVED")
+  moderationNote   String?
+  createdAt        DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, sortOrder])
+  @@index([moderationStatus])
+}
+
+model Interest {
+  id       String @id @default(cuid())
+  name     String @unique
+  slug     String @unique
+  category String
+  icon     String @default("Sparkles")
+
+  users UserInterest[]
+
+  @@index([category])
+}
+
+model UserInterest {
+  id         String   @id @default(cuid())
+  userId     String
+  interestId String
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  interest Interest @relation(fields: [interestId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, interestId])
+  @@index([interestId])
+}
+
+model Preference {
+  id                      String   @id @default(cuid())
+  userId                  String   @unique
+  minAge                  Int      @default(18)
+  maxAge                  Int      @default(30)
+  maxDistanceKm           Int      @default(50)
+  preferredGenders        String   @default("[\"ALL\"]") @db.Text
+  sameUniversityOnly      Boolean  @default(false)
+  preferredIntentions     String   @default("[\"ALL\"]") @db.Text
+  preferredFriendshipGoal String   @default("[\"ALL\"]") @db.Text
+  personalityFocus        String   @default("BALANCED")
+  emailNotifications      Boolean  @default(true)
+  matchAlerts             Boolean  @default(true)
+  messageAlerts           Boolean  @default(true)
+  likeAlerts              Boolean  @default(true)
+  securityAlerts          Boolean  @default(true)
+  showReadReceipts        Boolean  @default(true)
+  updatedAt               DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Like {
+  id         String   @id @default(cuid())
+  senderId   String
+  receiverId String
+  mode       String   @default("DATING")
+  action     String   @default("LIKE")
+  createdAt  DateTime @default(now())
+
+  sender   User @relation("LikesSent", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("LikesReceived", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, receiverId, mode])
+  @@index([receiverId, action, mode])
+  @@index([senderId, mode, createdAt])
+}
+
+model Match {
+  id                 String    @id @default(cuid())
+  userAId            String
+  userBId            String
+  mode               String    @default("DATING")
+  compatibilityScore Int       @default(0)
+  explanations       String    @default("[]") @db.Text
+  status             String    @default("ACTIVE")
+  unmatchedById      String?
+  unmatchedAt        DateTime?
+  createdAt          DateTime  @default(now())
+
+  userA        User          @relation("MatchUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB        User          @relation("MatchUserB", fields: [userBId], references: [id], onDelete: Cascade)
+  conversation Conversation?
+
+  @@unique([userAId, userBId, mode])
+  @@index([userAId, status, mode])
+  @@index([userBId, status, mode])
+}
+
+model Conversation {
+  id                 String    @id @default(cuid())
+  matchId            String    @unique
+  userAId            String
+  userBId            String
+  lastMessageAt      DateTime?
+  lastMessagePreview String?   @db.Text
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  match    Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  userA    User      @relation("ConvUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB    User      @relation("ConvUserB", fields: [userBId], references: [id], onDelete: Cascade)
+  messages Message[]
+
+  @@index([userAId, lastMessageAt])
+  @@index([userBId, lastMessageAt])
+}
+
+model Message {
+  id              String    @id @default(cuid())
+  conversationId  String
+  senderId        String
+  content         String    @db.Text
+  messageType     String    @default("TEXT")
+  readAt          DateTime?
+  deletedBySender Boolean   @default(false)
+  deletedForAll   Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation("MessagesSent", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@index([senderId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  actorId   String?
+  type      String
+  title     String
+  body      String   @db.Text
+  link      String?
+  isRead    Boolean  @default(false)
+  emailSent Boolean  @default(false)
+  metadata  String   @default("{}") @db.Text
+  createdAt DateTime @default(now())
+
+  user  User  @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
+  actor User? @relation("ActorNotifications", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([userId, isRead, createdAt])
+}
+
+model Report {
+  id             String    @id @default(cuid())
+  reporterId     String
+  reportedUserId String
+  messageId      String?
+  reason         String
+  details        String    @default("") @db.Text
+  status         String    @default("OPEN")
+  adminNotes     String?   @db.Text
+  resolvedById   String?
+  resolvedAt     DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  reporter     User  @relation("ReportsFiled", fields: [reporterId], references: [id], onDelete: Cascade)
+  reportedUser User  @relation("ReportsReceived", fields: [reportedUserId], references: [id], onDelete: Cascade)
+  resolvedBy   User? @relation("ReportsResolved", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([reportedUserId])
+}
+
+model Block {
+  id        String   @id @default(cuid())
+  blockerId String
+  blockedId String
+  reason    String?
+  createdAt DateTime @default(now())
+
+  blocker User @relation("BlocksInitiated", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("BlocksReceived", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+model VerificationRecord {
+  id         String    @id @default(cuid())
+  userId     String
+  type       String
+  tokenHash  String    @unique
+  identifier String
+  status     String    @default("PENDING")
+  expiresAt  DateTime
+  verifiedAt DateTime?
+  metadata   String    @default("{}") @db.Text
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type, status])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  targetType String
+  targetId   String?
+  details    String   @default("{}") @db.Text
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([action, createdAt])
+  @@index([targetType, targetId])
+}

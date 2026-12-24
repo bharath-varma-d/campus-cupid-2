@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <linearGradient id="bg_priya_0" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4c1d95"/>
+      <stop offset="55%" stop-color="#e11d48"/>
+      <stop offset="100%" stop-color="#0d061a"/>
+    </linearGradient>
+    <radialGradient id="gl1_priya_0" cx="30%" cy="22%" r="55%">
+      <stop offset="0%" stop-color="#fb7185" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#fb7185" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gl2_priya_0" cx="82%" cy="68%" r="48%">
+      <stop offset="0%" stop-color="#ffe4e6" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ffe4e6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sil_priya_0" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#090512" stop-opacity="0.55"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg_priya_0)"/>
+  <rect width="600" height="800" fill="url(#gl1_priya_0)"/>
+  <rect width="600" height="800" fill="url(#gl2_priya_0)"/>
+
+  <!-- Ambient concentric rings -->
+  <circle cx="300" cy="290" r="220" fill="none" stroke="#ffe4e6" stroke-opacity="0.16" stroke-width="1.5"/>
+  <circle cx="300" cy="290" r="168" fill="none" stroke="#ffe4e6" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="6 8"/>
+
+  <!-- Soft bokeh orbs -->
+  <circle cx="110" cy="145" r="46" fill="#ffe4e6" fill-opacity="0.14"/>
+  <circle cx="495" cy="195" r="64" fill="#fb7185" fill-opacity="0.2"/>
+  <circle cx="470" cy="540" r="38" fill="#ffe4e6" fill-opacity="0.12"/>
+  <circle cx="95" cy="585" r="52" fill="#fb7185" fill-opacity="0.15"/>
+
+  <!-- Stylized portrait silhouette -->
+  <circle cx="300" cy="300" r="108" fill="url(#sil_priya_0)"/>
+  <path d="M120 715 C120 535, 200 455, 300 455 C400 455, 480 535, 480 715 L480 800 L120 800 Z" fill="url(#sil_priya_0)"/>
+
+  <!-- Monogram glass emblem -->
+  <circle cx="300" cy="300" r="88" fill="#090512" fill-opacity="0.28" stroke="#ffffff" stroke-opacity="0.32" stroke-width="2"/>
+  <text x="300" y="324" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="68" font-weight="800" fill="#ffffff" letter-spacing="2">PN</text>
+
+  <!-- Subtle sparkles -->
+  <text x="148" y="218" font-size="30" fill="#ffe4e6" fill-opacity="0.82">✿</text>
+  <text x="440" y="340" font-size="24" fill="#ffffff" fill-opacity="0.7">✦</text>
+  <text x="190" y="458" font-size="18" fill="#ffe4e6" fill-opacity="0.6">✧</text>
+
+  <!-- Bottom vignette -->
+  <linearGradient id="vig_priya_0" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#090512" stop-opacity="0"/>
+    <stop offset="100%" stop-color="#090512" stop-opacity="0.82"/>
+  </linearGradient>
+  <rect y="520" width="600" height="280" fill="url(#vig_priya_0)"/>
+</svg>
