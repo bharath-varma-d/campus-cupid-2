@@ -68,6 +68,7 @@ Copy `.env.example` to `.env`. Key settings:
 - `MATCHING_SERVICE_URL` *(optional)* — URL for the Python FastAPI matching service (`http://localhost:8001`)
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` *(optional)* — Real email delivery for verification & password resets; when omitted in dev mode, links are safely logged and displayed in UI
 - `STORAGE_PROVIDER`, `CLOUDINARY_*` / `S3_*` *(optional)* — Cloud image storage configuration; defaults to validated local disk storage (`public/uploads/`)
+- `PHOTO_MODERATION_REQUIRED` *(optional, default `false`)* — Set `true` to hold newly uploaded photos in `PENDING` state until approved in the Admin Dashboard
 
 ---
 
@@ -87,8 +88,12 @@ npm run build        # Production Next.js build
 docker compose up --build -d
 ```
 
-To run PostgreSQL migrations against your production DB:
+To run Prisma migrations:
 ```bash
+# Local SQLite baseline migration (prisma/migrations/20261224000000_init)
+npx prisma migrate deploy
+
+# Production PostgreSQL baseline migration (prisma/migrations-postgresql/20261224000000_init)
 npx prisma migrate deploy --schema=prisma/schema.postgresql.prisma
 npx prisma generate --schema=prisma/schema.postgresql.prisma
 ```

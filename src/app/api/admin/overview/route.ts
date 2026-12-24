@@ -46,6 +46,7 @@ export async function GET() {
     ]);
 
     const profiles = await prisma.profile.findMany({
+      where: { user: { status: { not: "DELETED" } } },
       select: { university: true, datingEnabled: true, friendshipEnabled: true },
     });
 

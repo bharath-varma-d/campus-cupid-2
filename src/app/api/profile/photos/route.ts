@@ -37,6 +37,9 @@ export async function POST(request: Request) {
       });
     }
 
+    const requireModeration = process.env.PHOTO_MODERATION_REQUIRED === "true";
+    const moderationStatus = requireModeration ? "PENDING" : "APPROVED";
+
     const photo = await prisma.photo.create({
       data: {
         userId: session.userId,
@@ -44,12 +47,12 @@ export async function POST(request: Request) {
         storageKey: stored.storageKey,
         caption,
         sortOrder: count,
-        isPrimary: setPrimary,
-        moderationStatus: "APPROVED", // Production hook: set PENDING if automated/manual review queue enabled
+        isPrimary: setPrimary && !requireModeration,
+        moderationStatus,
       },
     });
 
-    if (setPrimary) {
+    if (setPrimary && !requireModeration) {
       await prisma.profile.update({
         where: { userId: session.userId },
         data: { avatarUrl: stored.url },

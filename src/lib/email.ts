@@ -51,18 +51,43 @@ export async function sendEmail(payload: EmailPayload): Promise<EmailResult> {
   }
 }
 
+function escapeHtml(raw: string): string {
+  return raw
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function sanitizeHref(rawUrl: string): string {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return escapeHtml(parsed.toString());
+    }
+  } catch {
+    // invalid URL
+  }
+  return "#";
+}
+
 export function buildEmailTemplate(title: string, body: string, ctaLabel?: string, ctaUrl?: string) {
+  const safeTitle = escapeHtml(title);
+  const safeBody = escapeHtml(body);
+  const safeCtaLabel = ctaLabel ? escapeHtml(ctaLabel) : undefined;
+  const safeCtaUrl = ctaUrl ? sanitizeHref(ctaUrl) : undefined;
   return `
   <div style="font-family: 'Segoe UI', Arial, sans-serif; background:#0b0616; color:#f5f3ff; padding:32px; border-radius:16px;">
     <div style="max-width:520px; margin:0 auto; background:#160c2a; border:1px solid rgba(196,181,253,0.18); border-radius:20px; padding:32px;">
       <div style="font-size:20px; font-weight:800; letter-spacing:0.5px; color:#f472b6; margin-bottom:16px;">
         Campus Cupid
       </div>
-      <h1 style="font-size:22px; margin:0 0 12px 0; color:#ffffff;">${title}</h1>
-      <p style="font-size:15px; line-height:1.6; color:#d8b4fe; margin:0 0 24px 0;">${body}</p>
+      <h1 style="font-size:22px; margin:0 0 12px 0; color:#ffffff;">${safeTitle}</h1>
+      <p style="font-size:15px; line-height:1.6; color:#d8b4fe; margin:0 0 24px 0;">${safeBody}</p>
       ${
-        ctaLabel && ctaUrl
-          ? `<a href="${ctaUrl}" style="display:inline-block; background:linear-gradient(135deg,#ec4899,#8b5cf6); color:#fff; text-decoration:none; padding:12px 24px; border-radius:999px; font-weight:600;">${ctaLabel}</a>`
+        safeCtaLabel && safeCtaUrl
+          ? `<a href="${safeCtaUrl}" style="display:inline-block; background:linear-gradient(135deg,#ec4899,#8b5cf6); color:#fff; text-decoration:none; padding:12px 24px; border-radius:999px; font-weight:600;">${safeCtaLabel}</a>`
           : ""
       }
       <p style="font-size:12px; color:#9ca3af; margin-top:28px;">Find Your Connection. · Campus Cupid Safety & Support</p>

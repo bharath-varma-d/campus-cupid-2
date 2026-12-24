@@ -98,12 +98,14 @@ export default function RegisterPage() {
               )}
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-purple-200">
+                <label htmlFor="reg-fullname" className="mb-1.5 block text-xs font-semibold text-purple-200">
                   Full name
                 </label>
                 <input
+                  id="reg-fullname"
                   required
                   type="text"
+                  autoComplete="name"
                   value={form.fullName}
                   onChange={(e) => setForm({ ...form, fullName: e.target.value })}
                   placeholder="Alex Rivera"
@@ -112,27 +114,31 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-purple-200">
+                <label htmlFor="reg-email" className="mb-1.5 block text-xs font-semibold text-purple-200">
                   University or personal email
                 </label>
                 <input
+                  id="reg-email"
                   required
                   type="email"
+                  autoComplete="email"
+                  aria-describedby="reg-email-hint"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                   placeholder="you@university.edu"
                   className="input-cupid"
                 />
-                <p className="mt-1 text-[11px] text-purple-200/55">
+                <p id="reg-email-hint" className="mt-1 text-[11px] text-purple-200/55">
                   Using a .edu / .ac email earns a Campus Verified badge once confirmed.
                 </p>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-purple-200">
+                <label htmlFor="reg-university" className="mb-1.5 block text-xs font-semibold text-purple-200">
                   University / College
                 </label>
                 <input
+                  id="reg-university"
                   required
                   type="text"
                   value={form.university}
@@ -143,12 +149,14 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-purple-200">
+                <label htmlFor="reg-dob" className="mb-1.5 block text-xs font-semibold text-purple-200">
                   Date of birth (18+ required)
                 </label>
                 <input
+                  id="reg-dob"
                   required
                   type="date"
+                  autoComplete="bday"
                   value={form.dateOfBirth}
                   onChange={(e) => setForm({ ...form, dateOfBirth: e.target.value })}
                   className="input-cupid"
@@ -156,13 +164,15 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-purple-200">
+                <label htmlFor="reg-password" className="mb-1.5 block text-xs font-semibold text-purple-200">
                   Password
                 </label>
                 <div className="relative">
                   <input
+                    id="reg-password"
                     required
                     type={showPass ? "text" : "password"}
+                    autoComplete="new-password"
                     value={form.password}
                     onChange={(e) => setForm({ ...form, password: e.target.value })}
                     placeholder="8+ chars, upper, lower & number"
@@ -172,7 +182,7 @@ export default function RegisterPage() {
                     type="button"
                     onClick={() => setShowPass(!showPass)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-purple-200/60 hover:text-white"
-                    aria-label="Toggle password visibility"
+                    aria-label={showPass ? "Hide password" : "Show password"}
                   >
                     {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>

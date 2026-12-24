@@ -33,13 +33,48 @@ export async function PATCH(request: Request) {
     const admin = await requireAdmin();
     const body = await request.json();
     const photoId = typeof body?.photoId === "string" ? body.photoId : "";
-    const decision = body?.decision === "APPROVED" ? "APPROVED" : "REJECTED";
+    if (!photoId) {
+      return NextResponse.json({ error: "photoId is required" }, { status: 400 });
+    }
+    if (body?.decision !== "APPROVED" && body?.decision !== "REJECTED") {
+      return NextResponse.json({ error: "Invalid moderation decision" }, { status: 400 });
+    }
+    const decision = body.decision as "APPROVED" | "REJECTED";
     const note = typeof body?.note === "string" ? sanitizeText(body.note) : "";
 
     const photo = await prisma.photo.update({
       where: { id: photoId },
       data: { moderationStatus: decision, moderationNote: note || null },
     });
+
+    // Ensure a rejected primary photo is removed from the user's public avatar
+    if (decision === "REJECTED" && photo.isPrimary) {
+      const nextApproved = await prisma.photo.findFirst({
+        where: { userId: photo.userId, moderationStatus: "APPROVED", id: { not: photo.id } },
+        orderBy: { sortOrder: "asc" },
+      });
+      await prisma.$transaction([
+        prisma.photo.update({ where: { id: photo.id }, data: { isPrimary: false } }),
+        ...(nextApproved
+          ? [prisma.photo.update({ where: { id: nextApproved.id }, data: { isPrimary: true } })]
+          : []),
+        prisma.profile.update({
+          where: { userId: photo.userId },
+          data: { avatarUrl: nextApproved?.url ?? null },
+        }),
+      ]);
+    } else if (decision === "APPROVED") {
+      const profile = await prisma.profile.findUnique({
+        where: { userId: photo.userId },
+        select: { avatarUrl: true },
+      });
+      if (!profile?.avatarUrl) {
+        await prisma.$transaction([
+          prisma.photo.update({ where: { id: photo.id }, data: { isPrimary: true } }),
+          prisma.profile.update({ where: { userId: photo.userId }, data: { avatarUrl: photo.url } }),
+        ]);
+      }
+    }
 
     await createNotification({
       userId: photo.userId,
